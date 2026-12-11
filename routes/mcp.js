@@ -163,21 +163,32 @@ app.post("/fortnite/api/game/v2/profile/*/client/ClientQuestLogin", verifyToken,
             }
         }
 
-        if (QuestCount < 3 && ShouldGiveQuest == true) {
-            const selectedQuests = [];
-            while (selectedQuests.length < 3) {
-                const randomIndex = Math.floor(Math.random() * DailyQuestIDS.length);
-                const quest = DailyQuestIDS[randomIndex];
+        if (
+            req.query.profileId == "athena" &&
+            QuestCount < 3 &&
+            ShouldGiveQuest == true &&
+            Array.isArray(DailyQuestIDS)
+        ) {
+            const remainingQuestSlots = Math.max(0, 3 - QuestCount);
+            const existingQuestTemplates = new Set(
+                Object.values(profile.items)
+                    .filter((item) => item && typeof item.templateId === "string")
+                    .map((item) => item.templateId.toLowerCase())
+            );
 
-                if (
-                    !Object.values(profile.items).some(
-                        (item) => item.templateId.toLowerCase() === quest.templateId.toLowerCase()
-                    ) &&
-                    !selectedQuests.includes(quest)
-                ) {
-                    selectedQuests.push(quest);
-                }
+            const availableQuests = DailyQuestIDS.filter((quest) =>
+                quest &&
+                typeof quest.templateId === "string" &&
+                !existingQuestTemplates.has(quest.templateId.toLowerCase())
+            );
+
+            // Shuffle once, then take only the number of quests needed.
+            for (let i = availableQuests.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableQuests[i], availableQuests[j]] = [availableQuests[j], availableQuests[i]];
             }
+
+            const selectedQuests = availableQuests.slice(0, remainingQuestSlots);
 
             for (const quest of selectedQuests) {
                 const NewQuestID = functions.MakeID();
@@ -210,15 +221,17 @@ app.post("/fortnite/api/game/v2/profile/*/client/ClientQuestLogin", verifyToken,
                 });
             }
 
-            profile.stats.attributes.quest_manager.dailyLoginInterval = new Date().toISOString();
+            if (selectedQuests.length > 0) {
+                profile.stats.attributes.quest_manager.dailyLoginInterval = new Date().toISOString();
 
-            ApplyProfileChanges.push({
-                "changeType": "statModified",
-                "name": "quest_manager",
-                "value": profile.stats.attributes.quest_manager
-            });
+                ApplyProfileChanges.push({
+                    "changeType": "statModified",
+                    "name": "quest_manager",
+                    "value": profile.stats.attributes.quest_manager
+                });
 
-            StatChanged = true;
+                StatChanged = true;
+            }
         }
     } catch (err) { log.error(err); }
 
@@ -3585,24 +3598,59 @@ app.post("/fortnite/api/game/v2/profile/*/client/SetCosmeticLockerSlot", verifyT
         let Variants = req.body.variantUpdates;
 
         if (Array.isArray(Variants)) {
-            for (let i in Variants) {
-                if (typeof Variants[i] != "object") continue;
-                if (!Variants[i].channel) continue;
-                if (!Variants[i].active) continue;
+            const cosmetic = profile.items[itemToSlotID];
+            if (!cosmetic.attributes) cosmetic.attributes = {};
+            if (!Array.isArray(cosmetic.attributes.variants)) cosmetic.attributes.variants = [];
 
-                let index = profile.items[itemToSlotID].attributes.variants.findIndex(x => x.channel == Variants[i].channel);
+            const isMaya = cosmetic.templateId.toLowerCase() === "athenacharacter:cid_695_athena_commando_f_desertopscamo";
+            const mayaVariantOptions = {
+                Particle: ["Particle1", "Particle2", "Particle3", "Particle4"],
+                Progressive: ["Stage1", "Stage2", "Stage3", "Stage4", "Stage5"],
+                ClothingColor: ["003", "004", "005"],
+                Parts: ["Stage6", "Stage7", "Stage8", "Stage9", "Stage10", "Stage11"],
+                Hair: ["014", "015", "016", "017"],
+                Material: ["Mat1", "Mat2", "Mat3", "Mat4", "Mat5", "Mat6", "Mat7", "Mat8", "Mat17", "Mat18", "Mat19", "Mat20", "Mat21", "Mat22", "Mat23", "Mat24"],
+                JerseyColor: ["Mat9", "Mat10", "Mat11", "Mat12", "Mat13", "Mat14", "Mat15", "Mat16"],
+                Emissive: ["Emissive1", "Emissive2", "Emissive3", "Emissive4", "Emissive5"],
+                Pattern: ["001", "002"],
+                Mesh: ["009", "010", "011", "012", "013"]
+            };
 
-                if (index == -1) continue;
-                if (!profile.items[itemToSlotID].attributes.variants[index].owned.includes(Variants[i].active)) continue;
+            for (const variant of Variants) {
+                if (!variant || typeof variant !== "object") continue;
+                if (typeof variant.channel !== "string" || typeof variant.active !== "string") continue;
 
-                profile.items[itemToSlotID].attributes.variants[index].active = Variants[i].active;
+                let index = cosmetic.attributes.variants.findIndex(x => x && x.channel === variant.channel);
+
+                if (isMaya) {
+                    const allowedStyles = mayaVariantOptions[variant.channel];
+                    if (!allowedStyles || !allowedStyles.includes(variant.active)) continue;
+
+                    if (index === -1) {
+                        cosmetic.attributes.variants.push({
+                            channel: variant.channel,
+                            active: variant.active,
+                            owned: [...allowedStyles]
+                        });
+                    } else {
+                        cosmetic.attributes.variants[index].owned = [...allowedStyles];
+                        cosmetic.attributes.variants[index].active = variant.active;
+                    }
+                    continue;
+                }
+
+                if (index === -1) continue;
+                const owned = cosmetic.attributes.variants[index].owned;
+                if (!Array.isArray(owned) || !owned.includes(variant.active)) continue;
+
+                cosmetic.attributes.variants[index].active = variant.active;
             }
 
             ApplyProfileChanges.push({
                 "changeType": "itemAttrChanged",
                 "itemId": itemToSlotID,
                 "attributeName": "variants",
-                "attributeValue": profile.items[itemToSlotID].attributes.variants
+                "attributeValue": cosmetic.attributes.variants
             });
         }
     }
