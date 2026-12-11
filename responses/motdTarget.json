@@ -1,0 +1,58 @@
+{
+    "contentType": "collection",
+    "contentId": "motd-default-collection",
+    "tcId": "634e8e85-e2fc-4c68-bb10-93604cf6605f",
+    "contentItems": [
+        {
+            "contentType": "content-item",
+            "contentId": "46874c56-0973-4cbe-ac98-b580c5b36df5",
+            "tcId": "61fb3dd8-f23d-45cc-9058-058ab223ba5c",
+            "contentFields": {
+                "body": {
+                    "en": "Arena is here Climb trough the ranks and get first place on the leaderboard!"
+                   
+                
+                },
+                "entryType": "Website",
+                "image": [
+                    {
+                        "width": 1920,
+                        "height": 1080,
+                        "url": "https://pbs.twimg.com/media/G7d1cFBb0AQAyMQ?format=jpg&name=large"
+                    }
+                ],
+                "tabTitleOverride": "アリーナ!",
+                "tileImage": [
+                    {
+                        "width": 1024,
+                        "height": 512,
+                        "url": "https://pbs.twimg.com/media/G7d1puObcAA3-VH?format=jpg&name=medium"
+                    }
+                ],
+                "title": {
+                    "ar": "مرحبًا بك في OGFN Hosting!",
+                    "en": "Welcome to KARATE-BACKEND!",
+                    "de": "Willkommen bei OGFN Hosting!",
+                    "es": "¡Bienvenidos a OGFN Hosting!",
+                    "es-419": "¡Bienvenidos a OGFN Hosting!",
+                    "fr": "Bienvenue sur OGFN Hosting !",
+                    "it": "Benvenuto in OGFN Hosting!",
+                    "ja": "KARATE-BACKENDへようこそ!",
+                    "ko": "OGFN Hosting에 오신 것을 환영합니다!",
+                    "pl": "Witaj w OGFN Hostingze!",
+                    "pt-BR": "Bem-vindo ao OGFN Hosting!",
+                    "ru": "Добро пожаловать в OGFN Hosting!",
+                    "tr": "OGFN Hosting'a Hoş Geldiniz!"
+                },
+                "videoAutoplay": false,
+                "videoLoop": false,
+                "videoMute": false,
+                "videoStreamingEnabled": false,
+                "websiteButtonText": "押すな。",
+                "websiteURL": "https://video.twimg.com/amplify_video/1920285200560349184/vid/avc1/1280x720/HvdI7WsXe2Spn6ac.mp4?tag=14"
+            },
+            "contentHash": "OGFNHostingContentHash1337",
+            "contentSchemaName": "MotdWebsiteNewsWithVideo"
+        }
+    ]
+}

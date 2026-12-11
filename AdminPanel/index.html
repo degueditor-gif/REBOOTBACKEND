@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - MOTD Configuration</title>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+
+        .sidebar {
+            width: 260px;
+            background-color: #111;
+            border-right: 1px solid #1a1a1a;
+            padding: 24px 0;
+        }
+
+        .sidebar-header {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid #1a1a1a;
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .status-section {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid #1a1a1a;
+            margin-bottom: 24px;
+        }
+
+        .status-section label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-count {
+            font-size: 13px;
+            color: #e0e0e0;
+        }
+
+        .status-count.na {
+            color: #666;
+        }
+
+        /* Navigation */
+        .sidebar-nav {
+            padding: 0 16px;
+        }
+
+        .nav-section {
+            margin-bottom: 8px;
+        }
+
+        .nav-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #e0e0e0;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .nav-section-header:hover {
+            background-color: #1a1a1a;
+        }
+
+        .nav-arrow {
+            margin-left: auto;
+            font-size: 10px;
+            color: #666;
+        }
+
+        .nav-section-content {
+            margin-top: 4px;
+            margin-left: 20px;
+            display: none;
+        }
+
+        .nav-section-content.active {
+            display: block;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 8px;
+            text-decoration: none;
+            color: #999;
+            font-size: 13px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        .nav-item.active {
+            background-color: #1a1a1a;
+            color: #fff;
+        }
+
+
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            background-color: #0a0a0a;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid #333;
+            background: #111;
+            color: #e0e0e0;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: #1a1a1a;
+            border-color: #444;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            border-color: #333;
+        }
+
+        .btn-primary:hover {
+            background: #222;
+            border-color: #444;
+        }
+
+        .btn-add {
+            background: #111;
+            border-color: #333;
+            padding: 8px 16px;
+        }
+
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #e0e0e0;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: #111;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            font-size: 13px;
+            border-radius: 4px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #444;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+
+        .editor-card {
+            background: #111;
+            border: 1px solid #1a1a1a;
+            padding: 24px;
+            border-radius: 4px;
+        }
+
+        .editor-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .preview-card {
+            background: #111;
+            border: 1px solid #1a1a1a;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .preview-image {
+            height: 160px;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .no-preview {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .preview-content {
+            padding: 20px;
+        }
+
+        .preview-content h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .preview-content p {
+            color: #999;
+            font-size: 13px;
+        }
+
+        /* Layout Sections */
+        .news-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .preview-section,
+        .editor-section {
+            grid-column: span 1;
+        }
+
+        .news-list-section {
+            grid-column: span 2;
+        }
+
+        .section-header-small {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-header-small h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Image Previews */
+        .image-preview-small {
+            height: 60px;
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        /* Hotfixes Layout */
+        .hotfixes-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .hotfixes-container .editor-card {
+            grid-column: span 1;
+        }
+
+        /* Message */
+        .message {
+            padding: 12px 16px;
+            background: #111;
+            border: 1px solid #1a1a1a;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-top: 24px;
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: #111;
+            border-color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #1a1a1a;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">Atlas</h1>
+                <p class="subtitle">Admin Panel</p>
+            </div>
+
+            <div class="status-section">
+                <label>Player Count</label>
+                <div class="status-indicator">
+                    <span class="status-count na">NA</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-header">
+                        <span>Frontend</span>
+                        <span class="nav-arrow">▼</span>
+                    </div>
+                    <div class="nav-section-content active">
+                        <a href="#news" class="nav-item active">
+                            <span>News</span>
+                        </a>
+                        <a href="#content" class="nav-item">
+                            <span>Content Pages</span>
+                        </a>
+                    </div>
+                </div>
+
+                <a href="#hotfixes" class="nav-item">
+                    <span>Hotfixes</span>
+                </a>
+            </nav>
+        </div>
+
+        
+        <div class="main-content">
+
+            <div id="news-section" class="content-section active">
+                <div class="section-header">
+                    <h2>Manage News</h2>
+                    <button class="btn btn-primary" id="saveBtn">
+                        Save All Changes
+                    </button>
+                </div>
+
+                <div class="news-container">
+
+                    <div class="preview-section">
+                        <h3>Preview</h3>
+                        <div class="preview-card">
+                            <div class="preview-image" id="previewMainImage">
+                                <p class="no-preview">No image preview</p>
+                            </div>
+                            <div class="preview-content">
+                                <h4 id="previewTitle">News Title</h4>
+                                <p id="previewBody">News description will appear here...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="editor-section">
+                        <h3>Editor</h3>
+                        <div class="editor-card">
+                            <div class="form-group">
+                                <label>News in Lobby Image URL</label>
+                                <input type="url" id="editorLobbyImage" placeholder="Enter image URL...">
+                                <div class="image-preview-small" id="previewLobbySmall">
+                                    <p class="no-preview">No preview</p>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>News Click Image URL</label>
+                                <input type="url" id="editorClickImage" placeholder="Enter image URL...">
+                                <div class="image-preview-small" id="previewClickSmall">
+                                    <p class="no-preview">No preview</p>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" id="editorTitle" placeholder="Enter title...">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Body</label>
+                                <textarea id="editorBody" rows="4" placeholder="Enter body text..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Tab Title Override</label>
+                                <input type="text" id="editorTabTitle" placeholder="Enter tab title...">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Website Button Text</label>
+                                <input type="text" id="editorButtonText" placeholder="Enter button text...">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Website URL</label>
+                                <input type="url" id="editorWebsiteUrl" placeholder="Enter website URL...">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="news-list-section">
+                        <div class="section-header-small">
+                            <h3>News Pages</h3>
+                            <button class="btn btn-add" id="addNewsBtn">
+                                Add New
+                            </button>
+                        </div>
+
+                        <div class="news-list" id="newsList">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="content-section" class="content-section">
+                <div class="section-header">
+                    <h2>Content Pages Editor</h2>
+                    <button class="btn btn-primary" id="saveContentPagesBtn">
+                        Update All Instances
+                    </button>
+                </div>
+
+                <div class="content-pages-editor">
+                    <div class="editor-card">
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="contentTitle" placeholder="Enter title (e.g., Ascend)">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Body</label>
+                            <textarea id="contentBody" rows="4" placeholder="Enter body text (e.g., Welcome To Ascend!)"></textarea>
+                        </div>
+
+                        <div class="button-group">
+                            <button type="button" id="loadContentPagesBtn" class="btn btn-secondary">Load Current Values</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="hotfixes-section" class="content-section">
+                <div class="section-header">
+                    <h2>Hotfixes Editor</h2>
+                    <button class="btn btn-primary" id="saveHotfixesBtn">
+                        Save All Changes
+                    </button>
+                </div>
+
+                <div class="hotfixes-container">
+
+                    <div class="editor-card">
+                        <h3>DefaultGame.ini</h3>
+                        <div class="form-group">
+                            <label>FrontEndPlaylistData</label>
+                            <input type="text" id="defaultGameLine86" placeholder="Enter content...">
+                        </div>
+                        <div class="form-group">
+                            <label>Playlist Configuration</label>
+                            <input type="text" id="defaultGameLine87" placeholder="Enter content...">
+                        </div>
+                        <div class="form-group">
+                            <label>Server Settings</label>
+                            <input type="text" id="defaultGameLine88" placeholder="Enter content...">
+                        </div>
+                    </div>
+
+
+                    <div class="editor-card">
+                        <h3>DefaultInput.ini</h3>
+                        <div class="form-group">
+                            <label>ConsoleKeys Configuration</label>
+                            <input type="text" id="defaultInputLine3" placeholder="Enter content (e.g., +ConsoleKeys=F8)">
+                        </div>
+                    </div>
+
+
+                    <div class="editor-card">
+                        <h3>DefaultRuntimeOptions.ini</h3>
+                        <div class="form-group">
+                            <label>Full File Content</label>
+                            <textarea id="defaultRuntimeOptions" rows="20" placeholder="Enter full file content..." style="font-family: 'Courier New', monospace;"></textarea>
+                        </div>
+                        <button type="button" id="loadRuntimeOptionsBtn" class="btn btn-secondary">Reload File</button>
+                    </div>
+
+
+                    <div class="editor-card">
+                        <h3>DefaultEngine.ini</h3>
+                        <div class="form-group">
+                            <label>Full File Content</label>
+                            <textarea id="defaultEngine" rows="20" placeholder="Loading file content..." style="font-family: 'Courier New', monospace;"></textarea>
+                        </div>
+                        <button type="button" id="loadEngineBtn" class="btn btn-secondary">Reload File</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const navItems = document.querySelectorAll('.nav-item');
+            const contentSections = document.querySelectorAll('.content-section');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+
+                    navItems.forEach(nav => nav.classList.remove('active'));
+
+                    this.classList.add('active');
+                    
+
+                    contentSections.forEach(section => section.classList.remove('active'));
+
+                    const targetId = this.getAttribute('href').substring(1) + '-section';
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+
+
+            const sectionHeaders = document.querySelectorAll('.nav-section-header');
+            sectionHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    content.classList.toggle('active');
+                });
+            });
+
+       
+            const titleInput = document.getElementById('editorTitle');
+            const bodyInput = document.getElementById('editorBody');
+            const previewTitle = document.getElementById('previewTitle');
+            const previewBody = document.getElementById('previewBody');
+
+            titleInput.addEventListener('input', function() {
+                previewTitle.textContent = this.value || 'News Title';
+            });
+
+            bodyInput.addEventListener('input', function() {
+                previewBody.textContent = this.value || 'News description will appear here...';
+            });
+
+
+
+            async function updateOnlinePlayerCount() {
+                try {
+                    const response = await fetch('/api/admin/online-players');
+                    const data = await response.json();
+                    const playerCountElement = document.querySelector('.status-count');
+                    
+                    if (data.success && data.onlinePlayers !== undefined) {
+                        playerCountElement.textContent = data.onlinePlayers;
+                        playerCountElement.classList.remove('na');
+                    } else {
+                        playerCountElement.textContent = 'NA';
+                        playerCountElement.classList.add('na');
+                    }
+                } catch (error) {
+                    console.error('Error fetching online player count:', error);
+                    const playerCountElement = document.querySelector('.status-count');
+                    playerCountElement.textContent = 'NA';
+                    playerCountElement.classList.add('na');
+                }
+            }
+
+            // this doest not work
+            updateOnlinePlayerCount();
+            setInterval(updateOnlinePlayerCount, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "//": "BR Item Shop Config",
+  "daily1": {
+    "itemGrants": [
+      "AthenaCharacter:CID_222_Athena_Commando_F_DarkViking"
+    ],
+    "price": 2000
+  },
+  "daily2": {
+    "itemGrants": [
+      "AthenaCharacter:CID_521_Athena_Commando_M_TacticalBiker"
+    ],
+    "price": 800
+  },
+  "featured1": {
+    "itemGrants": [
+      "AthenaCharacter:CID_463_Athena_Commando_M_Hairy"
+    ],
+    "price": 1200
+  },
+  "featured2": {
+    "itemGrants": [
+      "AthenaCharacter:CID_189_Athena_Commando_F_Exercise"
+    ],
+    "price": 1500
+  },
+  "featured3": {
+    "itemGrants": [
+      "AthenaDance:EID_CrazyFeet"
+    ],
+    "price": 500
+  },
+  "featured4": {
+    "itemGrants": [
+      "AthenaBackpack:BID_372_Viper"
+    ],
+    "price": 2000
+  },
+  "featured5": {
+    "itemGrants": [
+      "AthenaGlider:Glider_Prismatic"
+    ],
+    "price": 800
+  },
+  "featured6": {
+    "itemGrants": [
+      "AthenaPickaxe:Pickaxe_ID_382_Donut1H"
+    ],
+    "price": 1200
+  }
+}
