@@ -163,21 +163,32 @@ app.post("/fortnite/api/game/v2/profile/*/client/ClientQuestLogin", verifyToken,
             }
         }
 
-        if (QuestCount < 3 && ShouldGiveQuest == true) {
-            const selectedQuests = [];
-            while (selectedQuests.length < 3) {
-                const randomIndex = Math.floor(Math.random() * DailyQuestIDS.length);
-                const quest = DailyQuestIDS[randomIndex];
+        if (
+            req.query.profileId == "athena" &&
+            QuestCount < 3 &&
+            ShouldGiveQuest == true &&
+            Array.isArray(DailyQuestIDS)
+        ) {
+            const remainingQuestSlots = Math.max(0, 3 - QuestCount);
+            const existingQuestTemplates = new Set(
+                Object.values(profile.items)
+                    .filter((item) => item && typeof item.templateId === "string")
+                    .map((item) => item.templateId.toLowerCase())
+            );
 
-                if (
-                    !Object.values(profile.items).some(
-                        (item) => item.templateId.toLowerCase() === quest.templateId.toLowerCase()
-                    ) &&
-                    !selectedQuests.includes(quest)
-                ) {
-                    selectedQuests.push(quest);
-                }
+            const availableQuests = DailyQuestIDS.filter((quest) =>
+                quest &&
+                typeof quest.templateId === "string" &&
+                !existingQuestTemplates.has(quest.templateId.toLowerCase())
+            );
+
+            // Shuffle once, then take only the number of quests needed.
+            for (let i = availableQuests.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableQuests[i], availableQuests[j]] = [availableQuests[j], availableQuests[i]];
             }
+
+            const selectedQuests = availableQuests.slice(0, remainingQuestSlots);
 
             for (const quest of selectedQuests) {
                 const NewQuestID = functions.MakeID();
@@ -210,15 +221,17 @@ app.post("/fortnite/api/game/v2/profile/*/client/ClientQuestLogin", verifyToken,
                 });
             }
 
-            profile.stats.attributes.quest_manager.dailyLoginInterval = new Date().toISOString();
+            if (selectedQuests.length > 0) {
+                profile.stats.attributes.quest_manager.dailyLoginInterval = new Date().toISOString();
 
-            ApplyProfileChanges.push({
-                "changeType": "statModified",
-                "name": "quest_manager",
-                "value": profile.stats.attributes.quest_manager
-            });
+                ApplyProfileChanges.push({
+                    "changeType": "statModified",
+                    "name": "quest_manager",
+                    "value": profile.stats.attributes.quest_manager
+                });
 
-            StatChanged = true;
+                StatChanged = true;
+            }
         }
     } catch (err) { log.error(err); }
 
